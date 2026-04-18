@@ -2,3 +2,9 @@ node_modules
 .git
 *.log
 .env
+.env.local
+npm-debug.log*
+coverage/
+.github/
+.DS_Store
+Thumbs.db

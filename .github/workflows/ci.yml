@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [18.x, 20.x]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Ejecutar tests
+        run: npm test
+
+      - name: Smoke test (arrancar servidor)
+        run: |
+          PORT=19999 node server.js &
+          sleep 2
+          curl -sf http://localhost:19999/health || exit 1
+          echo "Servidor OK"
+          kill %1
+
+  docker:
+    name: Build Docker image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build imagen
+        run: docker build -t cron-expression-builder:ci .
+      - name: Health check en container
+        run: |
+          docker run -d --name test-container -p 13456:3456 cron-expression-builder:ci
+          sleep 3
+          curl -sf http://localhost:13456/health || (docker logs test-container && exit 1)
+          docker stop test-container

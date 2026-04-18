@@ -1,21 +1,27 @@
 # cron-expression-builder
 
-![Node.js](https://img.shields.io/badge/node-%3E%3D20-brightgreen) ![Express](https://img.shields.io/badge/express-4.x-blue) ![License](https://img.shields.io/badge/license-MIT-green)
+![CI](https://github.com/Quesillo27/cron-expression-builder/actions/workflows/ci.yml/badge.svg)
+![Tests](https://img.shields.io/badge/tests-122%20passed-brightgreen)
+![Node.js](https://img.shields.io/badge/node-%3E%3D18-brightgreen)
+![Express](https://img.shields.io/badge/express-4.x-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
+![Version](https://img.shields.io/badge/version-1.1.0-blue)
 
-API REST que valida, explica y construye expresiones cron — respuestas en **español**, con preview de próximas ejecuciones. Ideal para usar con n8n, sistemas de automatización y CI/CD.
+API REST que valida, explica y construye expresiones cron — respuestas en **espanol**, con preview de proximas ejecuciones. Ideal para usar con n8n, sistemas de automatizacion y CI/CD.
 
-## Instalación en 3 comandos
+## Instalacion rapida
 
 ```bash
 git clone https://github.com/Quesillo27/cron-expression-builder
 cd cron-expression-builder
-npm install
+./setup.sh     # instala + tests
 ```
 
 ## Uso
 
 ```bash
-npm start   # inicia el servicio en puerto 3456
+npm start          # inicia en puerto 3456
+npm run dev        # desarrollo con hot-reload
 ```
 
 Con Docker:
@@ -24,41 +30,49 @@ docker build -t cron-builder .
 docker run -p 3456:3456 cron-builder
 ```
 
-## Ejemplo
+## Ejemplo rapido
 
 ```bash
-# Explicar una expresión cron
+# Explicar una expresion
 curl -X POST http://localhost:3456/explain \
   -H "Content-Type: application/json" \
   -d '{"expression": "0 8 * * 1-5", "timezone": "America/Mexico_City", "next": 3}'
-# → {
-#     "expression": "0 8 * * 1-5",
-#     "description": "A las 08:00, lunes a viernes",
-#     "parts": { "minuto": "0", "hora": "8", ... },
-#     "next_runs": ["2026-04-14T14:00:00.000Z", ...]
-#   }
 
-# Validar expresión
-curl -X POST http://localhost:3456/validate \
+# Respuesta:
+# {
+#   "expression": "0 8 * * 1-5",
+#   "description": "A las 08:00, lunes a viernes",
+#   "parts": { "minuto": "0", "hora": "8", ... },
+#   "next_runs": ["2026-04-21T14:00:00.000Z", ...]
+# }
+
+# Comparar dos expresiones
+curl -X POST http://localhost:3456/compare \
   -H "Content-Type: application/json" \
-  -d '{"expression": "*/5 * * * *"}'
-# → {"valid": true, "expression": "*/5 * * * *"}
+  -d '{"expression_a": "0 9 * * 1", "expression_b": "0 9 * * 5"}'
 
-# Ver presets comunes
-curl http://localhost:3456/presets
+# Batch de expresiones
+curl -X POST http://localhost:3456/batch/explain \
+  -H "Content-Type: application/json" \
+  -d '{"expressions": ["* * * * *", "0 8 * * 1-5", "0 0 1 * *"]}'
 ```
 
-## API — Endpoints disponibles
+Ver mas ejemplos en `examples/curl-examples.sh`.
 
-| Método | Ruta | Descripción |
+## API — Endpoints
+
+| Metodo | Ruta | Descripcion |
 |--------|------|-------------|
-| `GET`  | `/health` | Health check |
-| `GET`  | `/` | Documentación inline de la API |
-| `GET`  | `/presets` | Lista de expresiones cron comunes con descripción en español |
-| `POST` | `/validate` | Valida sintaxis de una expresión cron |
-| `POST` | `/explain` | Explica la expresión en español + próximas ejecuciones |
-| `POST` | `/next-runs` | Retorna próximas N ejecuciones (máx. 50) |
-| `POST` | `/generate` | Construye expresión cron desde partes individuales |
+| `GET`  | `/health` | Estado, uptime, memoria, node version |
+| `GET`  | `/` | Documentacion inline de la API |
+| `GET`  | `/presets` | 22 presets comunes con categoria y descripcion en espanol |
+| `GET`  | `/timezones` | Lista de timezones IANA validas |
+| `POST` | `/validate` | Valida sintaxis + retorna description y parts |
+| `POST` | `/explain` | Explica en espanol + proximas N ejecuciones (max 20) |
+| `POST` | `/next-runs` | Proximas N ejecuciones (max 50) |
+| `POST` | `/generate` | Construye expresion desde partes individuales |
+| `POST` | `/compare` | Compara dos expresiones: fechas, diferencias, descripciones |
+| `POST` | `/batch/explain` | Explica hasta 10 expresiones en una peticion |
 
 ### POST /explain — Body
 
@@ -78,16 +92,70 @@ curl http://localhost:3456/presets
   "hour": "9-17",
   "day": "*",
   "month": "*",
-  "weekday": "1-5"
+  "weekday": "1-5",
+  "timezone": "UTC"
 }
 ```
 
+### POST /compare — Body
+
+```json
+{
+  "expression_a": "0 9 * * 1",
+  "expression_b": "0 18 * * 5",
+  "count": 5,
+  "timezone": "America/Mexico_City"
+}
+```
+
+### POST /batch/explain — Body
+
+```json
+{
+  "expressions": ["* * * * *", "0 8 * * 1-5", "0 0 1 * *"],
+  "timezone": "UTC"
+}
+```
+
+### GET /presets — Query params
+
+```
+GET /presets?category=diario
+GET /presets?search=medianoche
+GET /presets?category=semanal&search=lunes
+```
+
+Categorias disponibles: `frecuente`, `horario`, `diario`, `semanal`, `mensual`, `especial`
+
 ## Variables de entorno
 
-| Variable | Default | Descripción |
+| Variable | Default | Descripcion |
 |----------|---------|-------------|
-| `PORT`   | `3456`  | Puerto del servidor |
+| `PORT` | `3456` | Puerto del servidor |
+| `NODE_ENV` | `development` | Entorno (`production`/`development`/`test`) |
+| `DEFAULT_TZ` | `America/Mexico_City` | Timezone por defecto |
+| `LOG_LEVEL` | `info` | Nivel de log (silent/error/warn/info/debug) |
+
+## Tests
+
+```bash
+npm test              # 122 tests (Jest + supertest)
+npm run test:coverage # con reporte de cobertura HTML
+npm run test:smoke    # 26 smoke tests legacy
+```
+
+## Seguridad
+
+- **helmet** — headers HTTP de seguridad (X-Content-Type-Options, X-Frame-Options, etc.)
+- **rate limiting** — 100 peticiones por minuto por IP
+- **validacion de timezone** — timezones invalidas retornan 400 (no 500)
+- **limite de payload** — `express.json({ limit: '50kb' })`
+- **usuario no-root en Docker** — imagen de produccion corre como `appuser`
 
 ## Contribuir
 
-PRs bienvenidos. Corre `npm test` antes de enviar.
+PRs bienvenidos. Corre `npm test` antes de enviar — todos los tests deben pasar al 100%.
+
+## Licencia
+
+[MIT](LICENSE) — Quesillo27
