@@ -3,6 +3,14 @@
 Todos los cambios notables de este proyecto estan documentados aqui.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/).
 
+## [Unreleased]
+
+### Corregido
+- **timezone con tipo invalido ya no causa 500** — si un cliente envia `timezone` como numero, objeto, array o booleano, la API ahora responde `400` con un error claro en `/explain`, `/next-runs`, `/generate`, `/compare` y `/batch/explain`
+
+### Tests
+- **127 tests** — se agregaron casos de integracion para tipos invalidos de `timezone` en todos los endpoints afectados
+
 ## [1.1.0] — 2026-04-18
 
 ### Agregado

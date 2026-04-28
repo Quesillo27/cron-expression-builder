@@ -1,7 +1,7 @@
 # cron-expression-builder
 
 ![CI](https://github.com/Quesillo27/cron-expression-builder/actions/workflows/ci.yml/badge.svg)
-![Tests](https://img.shields.io/badge/tests-122%20passed-brightgreen)
+![Tests](https://img.shields.io/badge/tests-127%20passed-brightgreen)
 ![Node.js](https://img.shields.io/badge/node-%3E%3D18-brightgreen)
 ![Express](https://img.shields.io/badge/express-4.x-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -139,7 +139,7 @@ Categorias disponibles: `frecuente`, `horario`, `diario`, `semanal`, `mensual`, 
 ## Tests
 
 ```bash
-npm test              # 122 tests (Jest + supertest)
+npm test              # 127 tests (Jest + supertest)
 npm run test:coverage # con reporte de cobertura HTML
 npm run test:smoke    # 26 smoke tests legacy
 ```
@@ -149,6 +149,7 @@ npm run test:smoke    # 26 smoke tests legacy
 - **helmet** — headers HTTP de seguridad (X-Content-Type-Options, X-Frame-Options, etc.)
 - **rate limiting** — 100 peticiones por minuto por IP
 - **validacion de timezone** — timezones invalidas retornan 400 (no 500)
+- **validacion de tipos en timezone** — valores no string retornan 400 y no escalan a error interno
 - **limite de payload** — `express.json({ limit: '50kb' })`
 - **usuario no-root en Docker** — imagen de produccion corre como `appuser`
 

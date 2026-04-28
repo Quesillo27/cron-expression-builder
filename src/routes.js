@@ -18,7 +18,15 @@ const router = express.Router();
 // ─── Helpers ────────────────────────────────────────────────────
 
 function resolveTimezone(tz) {
-  const timezone = (tz || config.defaultTimezone).trim();
+  if (tz === undefined || tz === null) {
+    return { timezone: config.defaultTimezone };
+  }
+
+  if (typeof tz !== 'string') {
+    return { error: 'El campo "timezone" debe ser un string válido' };
+  }
+
+  const timezone = tz.trim() || config.defaultTimezone;
   if (!isValidTimezone(timezone)) {
     return { error: `Timezone inválida: "${timezone}". Consulta GET /timezones para la lista completa.` };
   }

@@ -114,7 +114,7 @@ No contiene logica de negocio — toda la logica de cron esta en `cron-utils.js`
 ## Decisiones de diseño
 
 1. **Modulo cron-utils separado de routes**: facilita testing unitario de logica pura sin levantar HTTP
-2. **Timezone siempre validada**: evita errores 500 en produccion cuando un cliente pasa timezone invalida
+2. **Timezone siempre validada**: evita errores 500 en produccion cuando un cliente pasa timezone invalida o con tipo incorrecto
 3. **Rate limit deshabilitado en tests**: `skip: () => config.nodeEnv === 'test'` evita flakiness en tests
 4. **Logger silencioso en tests**: `level: 'silent'` en `NODE_ENV=test` — output limpio en CI
 5. **Batch con errores por item**: el endpoint `/batch/explain` nunca falla en conjunto — retorna resultados parciales con `ok: false` para los que fallan

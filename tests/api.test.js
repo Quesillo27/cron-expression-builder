@@ -305,6 +305,14 @@ describe('POST /explain', () => {
     expect(res.body).toHaveProperty('error');
   });
 
+  it('timezone no string retorna 400 en lugar de 500', async () => {
+    const res = await request(app)
+      .post('/explain')
+      .send({ expression: '* * * * *', timezone: 123 });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toContain('timezone');
+  });
+
   it('sin expression retorna 400', async () => {
     const res = await request(app)
       .post('/explain')
@@ -399,6 +407,14 @@ describe('POST /next-runs', () => {
       .send({ expression: '* * * * *', timezone: 'NoExiste/Timezone' });
     expect(res.status).toBe(400);
   });
+
+  it('timezone objeto retorna 400 en /next-runs', async () => {
+    const res = await request(app)
+      .post('/next-runs')
+      .send({ expression: '* * * * *', timezone: { zone: 'UTC' } });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toContain('timezone');
+  });
 });
 
 // ══════════════════════════════════════════════════════════════════
@@ -457,6 +473,14 @@ describe('POST /generate', () => {
       .post('/generate')
       .send({ minute: '0', timezone: 'NoExiste' });
     expect(res.status).toBe(400);
+  });
+
+  it('timezone array retorna 400 en /generate', async () => {
+    const res = await request(app)
+      .post('/generate')
+      .send({ minute: '0', timezone: ['UTC'] });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toContain('timezone');
   });
 });
 
@@ -537,6 +561,14 @@ describe('POST /compare', () => {
       .send({ expression_a: '* * * * *', expression_b: '*/5 * * * *', timezone: 'NoExiste' });
     expect(res.status).toBe(400);
   });
+
+  it('timezone boolean retorna 400 en /compare', async () => {
+    const res = await request(app)
+      .post('/compare')
+      .send({ expression_a: '* * * * *', expression_b: '*/5 * * * *', timezone: true });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toContain('timezone');
+  });
 });
 
 // ══════════════════════════════════════════════════════════════════
@@ -611,6 +643,14 @@ describe('POST /batch/explain', () => {
       .post('/batch/explain')
       .send({ expressions: ['* * * * *'], timezone: 'NoExiste' });
     expect(res.status).toBe(400);
+  });
+
+  it('timezone numérica retorna 400 en /batch/explain', async () => {
+    const res = await request(app)
+      .post('/batch/explain')
+      .send({ expressions: ['* * * * *'], timezone: 99 });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toContain('timezone');
   });
 });
 
